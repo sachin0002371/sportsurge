@@ -684,6 +684,17 @@ BLOCKED_MATCH_SLUGS = {
     "san-antonio-spurs-vs-oklahoma-city-thunder-2026-05-23",
     "toronto-raptors-vs-milwaukee-bucks-2026-11-24",
     "washington-wizards-vs-milwaukee-bucks-2026-10-21",
+    # Report ID 3fd07f2b9cffad92
+    "philadelphia-76ers-vs-dallas-mavericks-2026-12-18",
+    "indiana-pacers-vs-portland-trail-blazers-2026-12-18",
+    "denver-nuggets-vs-atlanta-hawks-2026-12-18",
+    "miami-heat-vs-new-york-knicks-2026-12-13",
+    "phoenix-suns-vs-minnesota-timberwolves-2026-12-13",
+    "cleveland-cavaliers-vs-golden-state-warriors-2026-12-13",
+    "washington-wizards-vs-charlotte-hornets-2026-12-13",
+    "utah-jazz-vs-denver-nuggets-2026-12-13",
+    "portland-trail-blazers-vs-atlanta-hawks-2026-12-13",
+    "philadelphia-76ers-vs-orlando-magic-2026-12-13",
 }
 
 
