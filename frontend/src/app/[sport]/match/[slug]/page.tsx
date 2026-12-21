@@ -64,6 +64,8 @@ const BLOCKED_MATCH_SLUGS = new Set([
   'utah-jazz-vs-denver-nuggets-2026-12-13',
   'portland-trail-blazers-vs-atlanta-hawks-2026-12-13',
   'philadelphia-76ers-vs-orlando-magic-2026-12-13',
+  // Report ID ca054a6d40e4aa77
+  'san-antonio-spurs-vs-chicago-bulls-2026-12-19',
 ]);
 
 interface MatchPageProps {
@@ -113,8 +115,11 @@ export async function generateMetadata({ params }: MatchPageProps) {
 
     if (!match) return { title: 'Match Not Found - Sportsurge Official' };
 
+    const isNba = match.sport.slug.toLowerCase() === 'nba';
     const statusText = match.status === 'live' ? 'Live score updates' : match.status === 'upcoming' ? `Starts ${formatDateTime(match.matchDate)}` : 'Match results and recap';
-    const description = `${match.homeTeam.name} vs ${match.awayTeam.name} - ${match.sport.name}. ${statusText}. Watch highlights, vote on the outcome, and find where to watch legally.`;
+    const description = isNba
+      ? `${match.homeTeam.name} vs ${match.awayTeam.name} - ${match.sport.name}. ${statusText}. Game scores, box score stats, and matchup information.`
+      : `${match.homeTeam.name} vs ${match.awayTeam.name} - ${match.sport.name}. ${statusText}. Watch highlights, vote on the outcome, and find where to watch legally.`;
 
     return {
       title: `${match.homeTeam.name} vs ${match.awayTeam.name} - Sportsurge Official`,
@@ -123,7 +128,7 @@ export async function generateMetadata({ params }: MatchPageProps) {
         title: `${match.homeTeam.name} vs ${match.awayTeam.name} - ${match.sport.name}`,
         description: description.substring(0, 160),
         type: 'article',
-        images: match.homeTeam.logo ? [match.homeTeam.logo] : undefined,
+        images: !isNba && match.homeTeam.logo ? [match.homeTeam.logo] : undefined,
       },
       twitter: {
         card: 'summary_large_image',
@@ -142,7 +147,7 @@ export async function generateMetadata({ params }: MatchPageProps) {
 function generateMatchSEO(
   homeTeam: { name: string; city?: string | null },
   awayTeam: { name: string; city?: string | null },
-  sport: { name: string },
+  sport: { name: string; slug?: string },
   venue: string | null,
   matchDate: Date,
   status: string,
@@ -172,8 +177,13 @@ function generateMatchSEO(
     seo += `Be sure to tune in and catch all the action as it unfolds.\n\n`;
   }
 
-  seo += `SportSurge provides comprehensive coverage of every ${sport.name} game, including live scores, post-game analysis, highlight reels, and legal streaming options. `;
-  seo += `Whether you are looking for in-depth statistics, expert commentary, or just want to stay updated on the latest scores, SportSurge has you covered for all ${sport.name} action throughout the season.`;
+  if (sport.slug?.toLowerCase() === 'nba') {
+    seo += `SportSurge provides factual ${sport.name} coverage including scores, schedules, game statistics, and post-game recaps. `;
+    seo += `No live video streams, broadcasts, highlight footage, or copyrighted team logos are hosted on this page.`;
+  } else {
+    seo += `SportSurge provides comprehensive coverage of every ${sport.name} game, including live scores, post-game analysis, highlight reels, and legal streaming options. `;
+    seo += `Whether you are looking for in-depth statistics, expert commentary, or just want to stay updated on the latest scores, SportSurge has you covered for all ${sport.name} action throughout the season.`;
+  }
 
   return seo;
 }
@@ -218,6 +228,8 @@ export default async function MatchPage({ params }: MatchPageProps) {
 
   if (!match) notFound();
 
+  const isNba = match.sport.slug.toLowerCase() === 'nba';
+
   const seoContent = generateMatchSEO(
     match.homeTeam,
     match.awayTeam,
@@ -261,12 +273,12 @@ export default async function MatchPage({ params }: MatchPageProps) {
       {
         '@type': 'SportsTeam',
         name: match.homeTeam.name,
-        logo: match.homeTeam.logo,
+        ...(isNba ? {} : { logo: match.homeTeam.logo }),
       },
       {
         '@type': 'SportsTeam',
         name: match.awayTeam.name,
-        logo: match.awayTeam.logo,
+        ...(isNba ? {} : { logo: match.awayTeam.logo }),
       },
     ],
   };
@@ -315,7 +327,7 @@ export default async function MatchPage({ params }: MatchPageProps) {
             <div className="flex flex-col md:flex-row items-center justify-center gap-6 md:gap-12 py-4">
               {/* Home Team */}
               <div className="flex flex-col items-center gap-2">
-                {match.homeTeam.logo ? (
+                {!isNba && match.homeTeam.logo ? (
                   <img src={match.homeTeam.logo} alt={match.homeTeam.name} className="w-20 h-20 rounded object-contain" />
                 ) : (
                   <div
@@ -348,7 +360,7 @@ export default async function MatchPage({ params }: MatchPageProps) {
 
               {/* Away Team */}
               <div className="flex flex-col items-center gap-2">
-                {match.awayTeam.logo ? (
+                {!isNba && match.awayTeam.logo ? (
                   <img src={match.awayTeam.logo} alt={match.awayTeam.name} className="w-20 h-20 rounded object-contain" />
                 ) : (
                   <div
@@ -379,6 +391,12 @@ export default async function MatchPage({ params }: MatchPageProps) {
               <div className="flex justify-center mt-4">
                 <CountdownTimer targetDate={match.matchDate} />
               </div>
+            )}
+
+            {isNba && (
+              <p className="text-center text-xs mt-4 max-w-2xl mx-auto" style={{ color: 'rgba(34,34,38,0.45)' }}>
+                Disclaimer: This page displays factual game scores, schedules, and statistical summaries only. It does not host or link to any live video streams, broadcasts, highlight footage, or official NBA logos.
+              </p>
             )}
           </div>
         </div>

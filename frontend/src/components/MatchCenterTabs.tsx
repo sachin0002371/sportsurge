@@ -44,13 +44,19 @@ type TabValue = 'overview' | 'highlights' | 'watch';
 export default function MatchCenterTabs({ match }: MatchCenterTabsProps) {
   const [activeTab, setActiveTab] = useState<TabValue>('overview');
 
-  const tabs: { value: TabValue; label: string; icon: React.ReactNode }[] = [
-    { value: 'overview', label: 'Overview & Stats', icon: <BarChart3 className="h-4 w-4" /> },
-    { value: 'highlights', label: 'Highlights', icon: <Play className="h-4 w-4" /> },
-    { value: 'watch', label: 'Where to Watch', icon: <Tv className="h-4 w-4" /> },
-  ];
-
   const sportSlug = match.sport.slug.toLowerCase();
+  const isNba = sportSlug === 'nba';
+
+  const tabs: { value: TabValue; label: string; icon: React.ReactNode }[] = isNba
+    ? [
+        { value: 'overview', label: 'Overview & Stats', icon: <BarChart3 className="h-4 w-4" /> },
+      ]
+    : [
+        { value: 'overview', label: 'Overview & Stats', icon: <BarChart3 className="h-4 w-4" /> },
+        { value: 'highlights', label: 'Highlights', icon: <Play className="h-4 w-4" /> },
+        { value: 'watch', label: 'Where to Watch', icon: <Tv className="h-4 w-4" /> },
+      ];
+
   const isLive = match.status === 'live';
   const isFinished = match.status === 'finished';
   const isUpcoming = match.status === 'upcoming';
@@ -88,7 +94,7 @@ export default function MatchCenterTabs({ match }: MatchCenterTabsProps) {
   // Helper for Team Logo/Name display in tables
   const renderTeamCell = (team: { name: string; logo: string | null; abbreviation: string }) => (
     <div className="font-bold flex items-center gap-2.5 text-[#222226] min-w-0">
-      {team.logo ? (
+      {!isNba && team.logo ? (
         <img src={team.logo?.includes('/api/logo') ? `${team.logo}&w=48` : team.logo} alt="" className="w-5 h-5 rounded object-contain flex-shrink-0" />
       ) : (
         <div className="w-5 h-5 rounded bg-slate-700 text-white flex items-center justify-center text-[9px] font-bold flex-shrink-0">
@@ -130,7 +136,7 @@ export default function MatchCenterTabs({ match }: MatchCenterTabsProps) {
             <div className="grid grid-cols-3 gap-4 text-center items-center">
               {/* Home Team */}
               <div className="space-y-2">
-                {match.homeTeam.logo ? (
+                {!isNba && match.homeTeam.logo ? (
                   <img src={match.homeTeam.logo?.includes('/api/logo') ? `${match.homeTeam.logo}&w=64` : match.homeTeam.logo} alt="" className="w-12 h-12 mx-auto rounded object-contain" />
                 ) : (
                   <div className="w-12 h-12 rounded bg-slate-700 text-white flex items-center justify-center text-sm font-bold mx-auto">
@@ -154,7 +160,7 @@ export default function MatchCenterTabs({ match }: MatchCenterTabsProps) {
 
               {/* Away Team */}
               <div className="space-y-2">
-                {match.awayTeam.logo ? (
+                {!isNba && match.awayTeam.logo ? (
                   <img src={match.awayTeam.logo?.includes('/api/logo') ? `${match.awayTeam.logo}&w=64` : match.awayTeam.logo} alt="" className="w-12 h-12 mx-auto rounded object-contain" />
                 ) : (
                   <div className="w-12 h-12 rounded bg-slate-700 text-white flex items-center justify-center text-sm font-bold mx-auto">
@@ -840,7 +846,7 @@ export default function MatchCenterTabs({ match }: MatchCenterTabsProps) {
               <tbody className="divide-y divide-[#E5E9EF]">
                 <tr className="hover:bg-[#F8FAFC]">
                   <td className="px-4 py-3 font-bold flex items-center gap-2 text-[#222226]">
-                    {match.homeTeam.logo ? (
+                    {!isNba && match.homeTeam.logo ? (
                       <img src={match.homeTeam.logo} alt={match.homeTeam.name} className="w-5 h-5 rounded object-contain" />
                     ) : null}
                     {match.homeTeam.name}
@@ -853,7 +859,7 @@ export default function MatchCenterTabs({ match }: MatchCenterTabsProps) {
                 </tr>
                 <tr className="hover:bg-[#F8FAFC]">
                   <td className="px-4 py-3 font-bold flex items-center gap-2 text-[#222226]">
-                    {match.awayTeam.logo ? (
+                    {!isNba && match.awayTeam.logo ? (
                       <img src={match.awayTeam.logo} alt={match.awayTeam.name} className="w-5 h-5 rounded object-contain" />
                     ) : null}
                     {match.awayTeam.name}
@@ -966,7 +972,7 @@ export default function MatchCenterTabs({ match }: MatchCenterTabsProps) {
           </div>
         )}
 
-        {activeTab === 'highlights' && (
+        {!isNba && activeTab === 'highlights' && (
           <VideoHighlights
             homeTeam={match.homeTeam.name}
             awayTeam={match.awayTeam.name}
@@ -974,7 +980,7 @@ export default function MatchCenterTabs({ match }: MatchCenterTabsProps) {
           />
         )}
 
-        {activeTab === 'watch' && (
+        {!isNba && activeTab === 'watch' && (
           <WhereToWatch broadcastInfo={match.broadcastInfo} venue={match.venue} />
         )}
       </div>

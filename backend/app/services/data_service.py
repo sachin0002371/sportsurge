@@ -695,6 +695,8 @@ BLOCKED_MATCH_SLUGS = {
     "utah-jazz-vs-denver-nuggets-2026-12-13",
     "portland-trail-blazers-vs-atlanta-hawks-2026-12-13",
     "philadelphia-76ers-vs-orlando-magic-2026-12-13",
+    # Report ID ca054a6d40e4aa77
+    "san-antonio-spurs-vs-chicago-bulls-2026-12-19",
 }
 
 
