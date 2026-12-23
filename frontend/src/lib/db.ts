@@ -404,6 +404,8 @@ const BLOCKED_MATCH_SLUGS = new Set([
   'philadelphia-76ers-vs-orlando-magic-2026-12-13',
   // Report ID ca054a6d40e4aa77
   'san-antonio-spurs-vs-chicago-bulls-2026-12-19',
+  // Report ID 7afd020bf721ee62
+  'charlotte-hornets-vs-philadelphia-76ers-2026-12-22',
 ]);
 
 const matchDb = {

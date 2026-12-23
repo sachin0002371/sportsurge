@@ -60,10 +60,10 @@ export default function MatchCard({ match, compact = false }: MatchCardProps) {
   const hScoreObj = parseScoreString(broadcastData.home_score_str, match.homeScore);
   const aScoreObj = parseScoreString(broadcastData.away_score_str, match.awayScore);
 
-  return (
-    <Link href={`/${match.sport.slug}/match/${match.slug}`} prefetch={false}>
+  const isNba = match.sport.slug.toLowerCase() === 'nba';
+  const card = (
       <div
-        className="bg-white rounded-2xl transition-all duration-200 p-4 group cursor-pointer hover:shadow-md"
+        className={`bg-white rounded-2xl transition-all duration-200 p-4 group ${isNba ? '' : 'cursor-pointer hover:shadow-md'}`}
         style={{ boxShadow: 'rgba(34,34,38,0.16) 0px 1px 4px' }}
       >
         {/* Sport badge + Status */}
@@ -178,6 +178,15 @@ export default function MatchCard({ match, compact = false }: MatchCardProps) {
           </div>
         )}
       </div>
+  );
+
+  if (isNba) {
+    return card;
+  }
+
+  return (
+    <Link href={`/${match.sport.slug}/match/${match.slug}`} prefetch={false}>
+      {card}
     </Link>
   );
 }

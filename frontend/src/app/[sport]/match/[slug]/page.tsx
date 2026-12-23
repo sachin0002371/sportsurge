@@ -66,6 +66,8 @@ const BLOCKED_MATCH_SLUGS = new Set([
   'philadelphia-76ers-vs-orlando-magic-2026-12-13',
   // Report ID ca054a6d40e4aa77
   'san-antonio-spurs-vs-chicago-bulls-2026-12-19',
+  // Report ID 7afd020bf721ee62
+  'charlotte-hornets-vs-philadelphia-76ers-2026-12-22',
 ]);
 
 interface MatchPageProps {
@@ -94,7 +96,11 @@ export async function generateStaticParams() {
       take: 50,
     });
     return matches
-      .filter((match) => !BLOCKED_MATCH_SLUGS.has(match.slug))
+      .filter(
+        (match) =>
+          match.sport.slug.toLowerCase() !== 'nba' &&
+          !BLOCKED_MATCH_SLUGS.has(match.slug)
+      )
       .map((match) => ({
         sport: match.sport.slug,
         slug: match.slug,
@@ -106,9 +112,9 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: MatchPageProps) {
-  const { slug } = await params;
-  if (BLOCKED_MATCH_SLUGS.has(slug)) {
-    return { title: 'Match Not Found - Sportsurge Official' };
+  const { sport: sportSlug, slug } = await params;
+  if (sportSlug.toLowerCase() === 'nba' || BLOCKED_MATCH_SLUGS.has(slug)) {
+    return { title: 'Match Not Found - Sportsurge Official', robots: { index: false, follow: false } };
   }
   try {
     const match = await getMatch(slug);
@@ -190,7 +196,7 @@ function generateMatchSEO(
 
 export default async function MatchPage({ params }: MatchPageProps) {
   const { sport: sportSlug, slug } = await params;
-  if (BLOCKED_MATCH_SLUGS.has(slug)) {
+  if (sportSlug.toLowerCase() === 'nba' || BLOCKED_MATCH_SLUGS.has(slug)) {
     notFound();
   }
   const match = await getMatch(slug);

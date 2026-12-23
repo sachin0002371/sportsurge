@@ -151,15 +151,9 @@ export default function LiveMatchRibbon({ matches }: LiveMatchRibbonProps) {
           ) : (
             filteredMatches.map((match) => {
               const votePercentages = getVotePercentages(match.homeVotes, match.awayVotes);
-
-              return (
-                <Link
-                  key={match.id}
-                  href={`/${match.sport.slug}/match/${match.slug}`}
-                  prefetch={false}
-                  className="flex-shrink-0 w-72"
-                >
-                  <div className="bg-white rounded-2xl shadow-sm hover:shadow-md hover:border-indigo-600 transition-all duration-200 p-3 group cursor-pointer border border-transparent" style={{ boxShadow: 'rgba(34,34,38,0.16) 0px 1px 4px' }}>
+              const isNba = match.sport.slug.toLowerCase() === 'nba';
+              const cardContent = (
+                  <div className={`bg-white rounded-2xl shadow-sm transition-all duration-200 p-3 group border border-transparent ${isNba ? '' : 'hover:shadow-md hover:border-indigo-600 cursor-pointer'}`} style={{ boxShadow: 'rgba(34,34,38,0.16) 0px 1px 4px' }}>
                     {/* Sport + Status */}
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-xs font-medium flex items-center gap-1.5" style={{ color: 'rgba(34,34,38,0.6)' }}>
@@ -245,6 +239,24 @@ export default function LiveMatchRibbon({ matches }: LiveMatchRibbonProps) {
                       {match.status === 'live' ? '🔴 Match in Progress' : formatDate(match.matchDate)}
                     </div>
                   </div>
+              );
+
+              if (isNba) {
+                return (
+                  <div key={match.id} className="flex-shrink-0 w-72">
+                    {cardContent}
+                  </div>
+                );
+              }
+
+              return (
+                <Link
+                  key={match.id}
+                  href={`/${match.sport.slug}/match/${match.slug}`}
+                  prefetch={false}
+                  className="flex-shrink-0 w-72"
+                >
+                  {cardContent}
                 </Link>
               );
             })
